@@ -41,24 +41,12 @@ const MAX_YEAR = 999999999
 // multiplication that would trap.
 const MAX_UNIX_SECS = 31557600000000000
 
-// Integer division toward negative infinity.
-//
-// `/` truncates toward zero and splitting an instant into a whole day
-// and a second of that day needs the floor, so the correction is the
-// sign of the remainder.
-fn floor_div(a: Int, b: Int) -> Int
-    let q = a / b
-    if a % b < 0
-        q - 1
-    else
-        q
-
 // A Unix instant as a whole day number and the second of that day.
 //
 // The day number is the calendar's own unit, and a negative instant is
 // the day before the epoch rather than the one after it.
 fn split_secs(secs: Int) -> (Int, Int)
-    let days = floor_div(secs, 86400)
+    let days = int.floor_div(secs, 86400)
     (days, secs - days * 86400)
 
 // A second count and a nanosecond field with the pair `CivilTime`
@@ -68,7 +56,7 @@ fn split_secs(secs: Int) -> (Int, Int)
 // A caller's nanosecond arrives from anywhere, including a negative
 // one, and this is the one place the two fields are made to agree.
 fn normalise(secs: Int, nanos: Int) -> (Int, Int)
-    let extra = floor_div(nanos, 1000000000)
+    let extra = int.floor_div(nanos, 1000000000)
     (secs + extra, nanos - extra * 1000000000)
 
 // The civil date-time a Unix instant reads as at an offset.
